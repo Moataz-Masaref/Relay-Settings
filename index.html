@@ -37,6 +37,10 @@ select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--ln);back
 .hd{background:var(--bg);font-size:12px;font-weight:700;padding:6px 12px;color:var(--ac);direction:rtl}
 .f{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.7}
 .f b{color:var(--warn)}
+.vd{margin:12px 0 0;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.vd summary{cursor:pointer;font-weight:700;color:var(--ac)}
+.vd video{width:100%;margin-top:10px;border-radius:8px;background:#000;max-height:60vh}
+.vb{display:block;margin:12px 0 0;padding:12px;border-radius:10px;background:var(--ac);color:var(--bg);text-align:center;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -49,6 +53,7 @@ select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--ln);back
 </div>
 <label style="margin-top:10px">قدرة المحول (kVA)</label>
 <div class="k" id="kv"></div>
+<div id="vid"></div>
 <div id="out"></div>
 <div class="f">اضغط على السطر لتعليمه "تم إدخاله". كل القيم من ملف SEC REV.04 (30/11/2025). In = 1A.</div>
 </div>
@@ -176,12 +181,16 @@ h+=`<div class="r${w?' w':''}" onclick="this.classList.toggle('d')"><span class=
 const rt=pick(rl.rated[v],'',i);
 $('out').innerHTML=`<div class="sum"><b>${rl.n}</b> · ${v==='13'?'13.8':'33'} kV · ${kva} kVA<br>تيار المحول الاسمي: <b>${rt.replace('!','⚠ ')} A</b>${hid?` · اتشال ${hid} سطر مش مطلوب (N/A)`:''}</div><div class="t">${h}</div>`+(warn?'<div class="f"><b>⚠</b> قيمة فيها شك أو ناقصة في الملف الأصلي – راجع الـPDF قبل الإدخال.</div>':'');
 }
+const VIDEOS={fanox:'videos/fanox.mp4',abb:'videos/abb.mp4',ashida:'videos/ashida.mp4',siemens:'videos/siemens.mp4',ziv:'videos/ziv.mp4'};
+function showVid(){const k=$('rl').value,u=VIDEOS[k],box=$('vid');box.innerHTML='';if(!u)return;
+if(/^https?:/.test(u)){box.innerHTML=`<a class="vb" href="${u}" target="_blank" rel="noopener">▶ شاهد فيديو ${R[k].n}</a>`;return}
+fetch(u,{method:'HEAD'}).then(r=>{if(!r.ok||$('rl').value!==k)return;box.innerHTML=`<details class="vd"><summary>▶ فيديو إدخال إعدادات ${R[k].n}</summary><video controls playsinline preload="none" src="${u}"></video></details>`}).catch(()=>{})}
 function ctOpts(){$('ct').innerHTML=CTS[$('vt').value].map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}
 $('rl').innerHTML=Object.entries(R).map(([k,r])=>`<option value="${k}">${r.n}</option>`).join('');
 $('kv').innerHTML=KV.map(k=>`<button data-k="${k}" class="${k===kva?'on':''}">${k}</button>`).join('');
 $('kv').onclick=e=>{const k=e.target.dataset.k;if(!k)return;kva=+k;[...$('kv').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));render()};
-$('vt').onchange=()=>{ctOpts();render()};$('ct').onchange=render;$('rl').onchange=render;
-ctOpts();render();
+$('vt').onchange=()=>{ctOpts();render()};$('ct').onchange=render;$('rl').onchange=()=>{render();showVid()};
+ctOpts();render();showVid();
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
